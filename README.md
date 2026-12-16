@@ -1,6 +1,13 @@
-# 远端监控 1.1.0
+# 远端监控 1.1.1
 
-[下载 Windows 配套包](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.1.0) · [采集器源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.1.0/bridge/source)
+[下载 Windows x64 配套包 1.1.0](https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.1.0/remote-monitor-1.1.0-windows-x64.zip) · [采集器和安装脚本源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/9d115da86631bca8b1a6f1dd173fa1b24ab68e60/bridge)
+
+本次仅更新插件界面。采集器继续使用 1.1.0。配套包中附带的是旧版插件，已安装集市插件时只需运行 install.cmd 配置采集器和快捷方式，无需再导入包中的 plugin.json。手动试装请使用 [1.1.1 插件目录](plugins/personal.compute-monitor) 中的 plugin.json。详见[正式版验证与复现步骤](plugins/personal.compute-monitor/TESTING.md)。
+
+- 源码提交为 `9d115da86631bca8b1a6f1dd173fa1b24ab68e60`。
+- ZIP 的 SHA-256 为 `82f0012fcea6c5fb012979ae3d9cbd276796a3fdc39a17dc419bcd41aec4f4d0`。
+- 解压后 daozai-compute-collector.exe 的 SHA-256 为 `ad9eca141175c724bdba2049be581e7fdd6853c3acda892b6ab8c93629a0d820`。
+- 在 PowerShell 中执行 `Get-FileHash .\remote-monitor-1.1.0-windows-x64.zip -Algorithm SHA256` 核对下载文件。
 
 在岛仔里查看最多 20 台 Windows 主机。常驻位按列表顺序显示前三台允许常驻的主机。每台可选「详情与常驻」「仅详情」「停用」。
 
@@ -20,7 +27,7 @@
 | 内存与显存 | 物理内存、显存 |
 | 自定义 | 独立选择上述五项。只看内存时打开内存，关闭另外四项 |
 
-C、G、T、M、V 分别表示 CPU 使用率、GPU 使用率、GPU 温度（℃）、物理内存和显存。两类容量在详情中显示百分比和已用/总量（GiB），常驻位只显示百分比数值。显卡取 nvidia-smi 返回的第一张卡。缺失项显示 --。黄色「上次读数」表示查询失败，满 120 秒的读数在刷新时隐藏。快照超过 90 秒未更新时撤下常驻读数。
+C、G、T、M、V 分别表示 CPU 使用率、GPU 使用率、GPU 温度（℃）、物理内存和显存。两类容量在详情中显示百分比和已用/总量（GiB），常驻位只显示百分比数值。显卡取 nvidia-smi 返回的第一张卡。缺失项显示 --。黄色「上次读数」表示主机查询失败，常驻位只显示当前可用的主机。读数满 120 秒后隐藏，快照满 90 秒未更新则视为不可用。恢复后下一次刷新自动更新。
 
 ## 数据与权限
 
