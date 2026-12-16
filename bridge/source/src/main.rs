@@ -71,10 +71,10 @@ fn run() -> Result<(), String> {
                     if let Some(config) = &next {
                         for host in config.hosts.iter().filter(|host| matches!(host.enabled.as_str(), "true" | "detail")).cloned() {
                             let tx = tx.clone(); let stop = stop.clone();
-                            let interval = config.interval; let gpu = config.collect_gpu; let memory = config.collect_memory; let this_generation = generation;
+                            let interval = config.interval; let gpu = config.collect_gpu; let memory = config.collect_memory; let cpu_temp = config.collect_cpu_temp; let this_generation = generation;
                             thread::spawn(move || {
                                 while !stop.load(Ordering::Relaxed) {
-                                    let result = collect::sample(&host, memory, gpu);
+                                    let result = collect::sample(&host, memory, gpu, cpu_temp);
                                     if tx.send((this_generation, host.name.clone(), result)).is_err() { break; }
                                     for _ in 0..interval*2 {
                                         if stop.load(Ordering::Relaxed) { return; }

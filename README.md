@@ -1,45 +1,32 @@
-# 远端监控 1.1.1
+# 远端监控 1.2.0 · Windows x64 预览版
 
-[下载 Windows x64 配套包 1.1.0](https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.1.0/remote-monitor-1.1.0-windows-x64.zip) · [采集器和安装脚本源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/9d115da86631bca8b1a6f1dd173fa1b24ab68e60/bridge)
+[下载完整安装包](https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.2.0/remote-monitor-1.2.0-windows-x64.zip) · [发布记录与 SHA-256](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0) · [安装脚本和采集器源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0/bridge)
 
-本次仅更新插件界面。采集器继续使用 1.1.0。配套包中附带的是旧版插件，已安装集市插件时只需运行 install.cmd 配置采集器和快捷方式，无需再导入包中的 plugin.json。手动试装请使用 [1.1.1 插件目录](plugins/personal.compute-monitor) 中的 plugin.json。详见[正式版验证与复现步骤](plugins/personal.compute-monitor/TESTING.md)。
+远端电脑需要 Windows OpenSSH、PowerShell 和已验证指纹的免密 SSH 登录。只在运行岛仔的电脑上安装配套程序。完整解压后，打开岛仔，双击 install.cmd，点「开始设置」。图解和指标预览见「使用指南.html」。
 
-- 源码提交为 `9d115da86631bca8b1a6f1dd173fa1b24ab68e60`。
-- ZIP 的 SHA-256 为 `82f0012fcea6c5fb012979ae3d9cbd276796a3fdc39a17dc419bcd41aec4f4d0`。
-- 解压后 daozai-compute-collector.exe 的 SHA-256 为 `ad9eca141175c724bdba2049be581e7fdd6853c3acda892b6ab8c93629a0d820`。
-- 在 PowerShell 中执行 `Get-FileHash .\remote-monitor-1.1.0-windows-x64.zip -Algorithm SHA256` 核对下载文件。
+已从岛仔安装 1.2.0 时，可跳过第 1 步。ZIP 里的插件供手动安装。首次安装默认没有主机，请在第 3 步添加。
 
-在岛仔里查看最多 20 台 Windows 主机。常驻位按列表顺序显示前三台允许常驻的主机。每台可选「详情与常驻」「仅详情」「停用」。
+1. 如未安装插件，到「设置 → 插件 → 已安装 → 开发者工具 → 安装本地插件」，打开助手指定的 plugin.json，启用插件。
+2. 在「已安装」的「远端监控」行点「授权数据源 → 选择并授权读取文件…」，只选 %APPDATA%\Daozai\compute-plugin-status.json。可选的助手仅在五分钟内代填空文件名，打开文件和授权由你确认。
+3. 打开「设置 → 远端监控 → 监控主机 → 添加一行」，将 SSH 地址中的「未填写」替换为自己的 SSH 别名、用户名@电脑名或用户名@IP，点「保存设置」。可粘贴单条 ssh alex@lab-pc，不带参数。Tailscale 也填同一格，例如 alex@100.101.102.103，地址换成你自己的。
 
-## 如何开始
+首次安装不添加本机。名称默认按列表编号，可自定义。使用上移、下移、删除和停用管理设备。只有非默认端口、指定私钥路径或主机密钥别名时，才需在页面末尾「SSH 高级设置」添加对应的 SSH 地址。变更或移除地址时也请同步清理对应高级设置。不要粘贴密码、私钥内容或含其他命令的输入。
 
-1. 需要单独运行配套的 Windows x64 采集器 1.1。源码随配套包提供，位于 source 目录。仅安装集市插件无法采集。手动运行 daozai-compute-collector.exe --app "岛仔程序的完整路径"，或使用配套安装器生成的快捷方式。退出岛仔约 20 秒后采集器结束，也可在任务管理器结束同名进程。
-2. 启用插件，在「授权数据源」选择 %APPDATA%\Daozai\compute-plugin-status.json。文件由采集器创建。添加主机时保留「本机」即可先看本机数据。修改后等待下一次刷新，岛仔每 60 秒刷新一次。
-3. 远端需 Windows OpenSSH、PowerShell 和免交互登录。先在终端核对主机密钥并确认 SSH 登录正常。地址可填 SSH 别名或 用户@主机，端口 0 和「默认」沿用 SSH 配置。只填密钥路径，切勿粘贴密钥内容。Tailscale 解析需要本机已安装并登录客户端。
+日常双击桌面「岛仔（远端监控）」启动。首页每页 3 台，最多 20 台。点页码「选设备」跳到指定设备所在页。点「设备明细」查看每个 CPU 插槽和每张 NVIDIA 显卡，每页 6 项。温度缺失不代填。系统内存每台统计一次。
 
-## 选择模式
-
-| 模式 | 显示内容 |
-|---|---|
-| 综合 | CPU、GPU、GPU 温度、显存，内存可选 |
-| CPU 与内存 | CPU、物理内存，跳过显卡查询 |
-| GPU 与显存 | GPU、GPU 温度、显存 |
-| 内存与显存 | 物理内存、显存 |
-| 自定义 | 独立选择上述五项。只看内存时打开内存，关闭另外四项 |
-
-C、G、T、M、V 分别表示 CPU 使用率、GPU 使用率、GPU 温度（℃）、物理内存和显存。两类容量在详情中显示百分比和已用/总量（GiB），常驻位只显示百分比数值。显卡取 nvidia-smi 返回的第一张卡。缺失项显示 --。黄色「上次读数」表示主机查询失败，常驻位只显示当前可用的主机。读数满 120 秒后隐藏，快照满 90 秒未更新则视为不可用。恢复后下一次刷新自动更新。
+- 在岛仔的「远端监控」设置选指标。每一行选四个位置之一，改完点「保存设置」。默认 CPU 占用、GPU 占用和 GPU 温度两处都看，内存、显存仅首页，CPU 温度关闭。常驻需开启「在岛上常驻显示」，每 8 秒轮换下一组。主机选择「仅首页」时，该主机不会进入常驻。
+- 断线后退出常驻，灰色「上次读数」满 120 秒隐藏，整份快照满 90 秒失效。采样默认每轮完成后等 15 秒，岛仔文件源画面每 60 秒刷新。
+- 岛仔 0.6.74 使用兼容清单。助手按版本选择。旧版在授权前可能只显示宿主提示，请跟随安装助手。
+- 安装器不会替换岛仔里已经安装的插件记录，不会自动签发授权。若使用较早版本，请先备份设备配置，勿并行启动两个采集器。卸载时先在岛仔移除插件，退出采集器后移除桌面快捷方式和安装目录。设备配置可另行保留。
 
 ## 数据与权限
 
-插件只申请 source.read=file，读取用户授权的本机 UTF-8 JSON。schema 为 1，updated_at 为 Unix 秒，hosts 为数组。每项包含 name、local、detail、age（距上次成功的秒数）、failed、sample。sample 包含 cpu_load、gpu_load（百分数）、gpu_temperature（℃）和 memory_used、memory_total、gpu_memory_used、gpu_memory_total（MiB）。无读数用 null。invalid 表示设置错误。其他采集器可按这些字段输出，自行负责采集与更新。
+插件只读授权的本地快照。配套采集器独立于插件沙箱，只有本插件启用、详情页开启、状态文件授权匹配后才按设备列表进行本机或 SSH 查询。设备保存在岛仔原生主机列表中。不要分享设备文件、快照、日志或个人配置。撤权或停用后，运行中的采集器下次检查会停止发起采集，进行中的查询可能稍后结束。
 
-配套采集器独立于插件沙箱，读取本机岛仔保存的本插件设置和授权记录，按配置调用系统工具或经 SSH 在指定主机执行查询。采样间隔为每轮完成后等待 10–60 秒，默认 15 秒。模式控制显示，部分模式仍会采集未显示的 CPU 或显卡指标。快照包含自定义主机名，请使用非敏感简称。请勿分享个人设置、日志或实测快照。停用或撤销授权后，运行中的采集器在下次检测时停止发起查询，已发出的查询可能仍在完成。
+快照 schema 为 1，updated_at 是 Unix 秒数。hosts 每项含 name、local、detail、failed、issue、age、sample。issue 只给故障类别，不记录地址或 SSH 原始输出。单台读数有 cpu_load、gpu_load（百分数），cpu_temperature、gpu_temperature（摄氏度），memory_used、memory_total、gpu_memory_used、gpu_memory_total（MiB）。cpus 与 gpus 分别为可选的插槽和显卡数组，包含设备 index 和对应读数。不支持的值为 null。GPU 占用率和温度分别取最高值，显存只合计有完整信息的设备组。CPU 温度来自运行中的 Core Temp 或 LibreHardwareMonitor、OpenHardwareMonitor 提供的可靠 CPU 温度。
 
-## 源码与构建
+## 停用和撤销授权
 
-- plugins/personal.compute-monitor 包含岛仔插件，bridge/source 包含 Rust 采集器。
-- Windows x64 安装 Rust MSVC 工具链及 C++ 构建工具后运行 `cargo build --locked --release --manifest-path bridge/source/Cargo.toml`。
-- 将 bridge/source/target/release/daozai-compute-collector.exe 放到 bridge 目录，并将 plugins/personal.compute-monitor 复制为 bridge/plugin，再运行 bridge/install.cmd。也可直接使用 Release 中的完整包。
-- 插件所用岛仔相关素材的原始许可见 plugins/personal.compute-monitor/LICENSE。集市与 Gitee 镜像获授权分发审核通过的版本。
+在岛仔停用插件或撤销文件授权后，采集器停止发起新查询，进行中的查询可能稍后结束。退出岛仔约 20 秒后采集器退出，也可在任务管理器中结束 daozai-compute-collector.exe。要手动启动，请运行 daozai-compute-collector.exe --app "岛仔程序完整路径"。
 
-![插件封面](plugins/personal.compute-monitor/cover.png)
+升级前请先备份主机设置。旧版把密钥与端口保存在主机行里，新版将这些选项分开保存。升级前请记下特殊设置，按对应的 SSH 地址重新填写。不要公开自己的配置、私钥或快照。

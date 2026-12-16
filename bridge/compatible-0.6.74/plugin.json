@@ -1,0 +1,383 @@
+{
+  "id": "personal.compute-monitor",
+  "name": "远端监控",
+  "author": "soilterrapain",
+  "version": "1.2.0",
+  "api": 1,
+  "runtime": "js",
+  "entry": "main.js",
+  "cover": "cover.png",
+  "owner": "status",
+  "navigationIcon": {
+    "path": "M4 5 H20 V10 H4 Z M4 14 H20 V19 H4 Z M7 7.5 H8 M7 16.5 H8 M11 7.5 H17 M11 16.5 H17",
+    "background": "#197E79"
+  },
+  "capabilities": [
+    "status.page",
+    "status.canvas",
+    "island.pinned",
+    "settings",
+    "timer",
+    "action",
+    "storage"
+  ],
+  "dataVersion": 1,
+  "permissions": {
+    "source.read": "file"
+  },
+  "refreshSeconds": 60,
+  "settings": [
+    {
+      "key": "hosts",
+      "label": "监控主机（填 SSH 地址后点「保存设置」）",
+      "type": "list",
+      "default": "[]",
+      "maxItems": 20,
+      "item": [
+        {
+          "key": "target",
+          "label": "SSH 地址",
+          "type": "text",
+          "default": "未填写"
+        },
+        {
+          "key": "name",
+          "label": "显示名称",
+          "type": "text",
+          "default": "自动编号"
+        },
+        {
+          "key": "enabled",
+          "label": "显示位置",
+          "type": "choice",
+          "default": "true",
+          "choices": [
+            {
+              "value": "true",
+              "label": "首页与常驻"
+            },
+            {
+              "value": "detail",
+              "label": "仅首页"
+            },
+            {
+              "value": "false",
+              "label": "停用"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "place_cpu",
+      "label": "CPU 占用",
+      "type": "choice",
+      "default": "both",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "place_gpu",
+      "label": "GPU 占用",
+      "type": "choice",
+      "default": "both",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "place_ram",
+      "label": "系统内存",
+      "type": "choice",
+      "default": "page",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "place_vram",
+      "label": "显存",
+      "type": "choice",
+      "default": "page",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "place_cpu_temp",
+      "label": "CPU 温度",
+      "type": "choice",
+      "default": "off",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "place_temp",
+      "label": "GPU 温度",
+      "type": "choice",
+      "default": "both",
+      "choices": [
+        {
+          "value": "both",
+          "label": "两处都看"
+        },
+        {
+          "value": "bar",
+          "label": "仅常驻"
+        },
+        {
+          "value": "page",
+          "label": "仅首页"
+        },
+        {
+          "value": "off",
+          "label": "不显示"
+        }
+      ]
+    },
+    {
+      "key": "bar_style",
+      "label": "常驻样式",
+      "type": "choice",
+      "default": "classic",
+      "choices": [
+        {
+          "value": "classic",
+          "label": "经典数字"
+        },
+        {
+          "value": "rings",
+          "label": "圆环"
+        }
+      ]
+    },
+    {
+      "key": "capacity",
+      "label": "容量显示",
+      "type": "choice",
+      "default": "used",
+      "choices": [
+        {
+          "value": "used",
+          "label": "已用 / 总量"
+        },
+        {
+          "value": "free",
+          "label": "剩余 / 总量"
+        }
+      ]
+    },
+    {
+      "key": "order",
+      "label": "首页排序",
+      "type": "choice",
+      "default": "list",
+      "choices": [
+        {
+          "value": "list",
+          "label": "主机列表顺序"
+        },
+        {
+          "value": "issues",
+          "label": "异常主机优先"
+        },
+        {
+          "value": "free",
+          "label": "空闲显存从多到少"
+        },
+        {
+          "value": "load",
+          "label": "GPU 使用率从低到高"
+        },
+        {
+          "value": "hot",
+          "label": "GPU 温度从高到低"
+        },
+        {
+          "value": "cpu_hot",
+          "label": "CPU 温度从高到低"
+        }
+      ]
+    },
+    {
+      "key": "interval",
+      "label": "采样间隔（画面每 60 秒刷新）",
+      "type": "number",
+      "default": "15",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "precision": 0,
+      "unit": "秒"
+    },
+    {
+      "key": "usage_warn",
+      "label": "使用率变黄",
+      "type": "number",
+      "default": "50",
+      "min": 0,
+      "max": 99,
+      "step": 1,
+      "unit": "%",
+      "precision": 0
+    },
+    {
+      "key": "usage_critical",
+      "label": "使用率变红",
+      "type": "number",
+      "default": "80",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "precision": 0
+    },
+    {
+      "key": "temp_warn",
+      "label": "温度变黄",
+      "type": "number",
+      "default": "75",
+      "min": 0,
+      "max": 149,
+      "step": 1,
+      "unit": "°C",
+      "precision": 0
+    },
+    {
+      "key": "temp_critical",
+      "label": "温度变红",
+      "type": "number",
+      "default": "83",
+      "min": 1,
+      "max": 150,
+      "step": 1,
+      "unit": "°C",
+      "precision": 0
+    },
+    {
+      "key": "ssh_options",
+      "label": "SSH 高级设置（选填，按地址匹配）",
+      "type": "list",
+      "default": "[]",
+      "maxItems": 20,
+      "item": [
+        {
+          "key": "target",
+          "label": "对应 SSH 地址",
+          "type": "text",
+          "default": "未填写"
+        },
+        {
+          "key": "port",
+          "label": "端口（0 默认）",
+          "type": "number",
+          "default": "0",
+          "min": 0,
+          "max": 65535,
+          "step": 1,
+          "precision": 0
+        },
+        {
+          "key": "identity",
+          "label": "私钥路径",
+          "type": "text",
+          "default": "默认"
+        },
+        {
+          "key": "alias",
+          "label": "主机密钥别名",
+          "type": "text",
+          "default": "默认"
+        }
+      ]
+    }
+  ],
+  "statusLayout": {
+    "components": [
+      {
+        "type": "canvas"
+      }
+    ],
+    "style": {
+      "accent": "#42BFA9",
+      "density": "compact"
+    }
+  }
+}

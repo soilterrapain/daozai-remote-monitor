@@ -1,11 +1,16 @@
 ﻿param(
     [string]$DaozaiExe,
-    [string]$DesktopDirectory
+    [string]$DesktopDirectory,
+    [switch]$Guide
 )
 
 $ErrorActionPreference = 'Stop'
 $env:PSModulePath = [System.IO.Path]::Combine($PSHOME, 'Modules')
 
+if ($Guide -and !$DaozaiExe) {
+    $running=@(Get-Process -Name daozai -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId -and $_.Path } | Select-Object -ExpandProperty Path -Unique)
+    if ($running.Count -eq 1) { $DaozaiExe=$running[0] }
+}
 if (-not $DaozaiExe) {
     Add-Type -AssemblyName System.Windows.Forms
     $dialog = New-Object System.Windows.Forms.OpenFileDialog
@@ -36,7 +41,13 @@ if (-not (Test-Path -LiteralPath $desktop -PathType Container)) {
 }
 
 $sourceExe = Join-Path $PSScriptRoot 'daozai-compute-collector.exe'
-$sourcePlugin = Join-Path $PSScriptRoot 'plugin'
+$version=(Get-Item -LiteralPath $app).VersionInfo
+$folder=if ($version.FileMajorPart -eq 0 -and $version.FileMinorPart -eq 6 -and $version.FileBuildPart -le 74) {'compatible-0.6.74'}else{'plugin'}
+$sourcePlugin = Join-Path $PSScriptRoot $folder
+if (!(Test-Path -LiteralPath $sourcePlugin)) {
+    $preview=if ($folder -eq 'plugin') {'plugins\personal.compute-monitor'} else {'personal-compatible'}
+    $sourcePlugin=Join-Path $PSScriptRoot $preview
+}
 foreach ($path in @($sourceExe, (Join-Path $sourcePlugin 'plugin.json'), (Join-Path $sourcePlugin 'main.js'), (Join-Path $sourcePlugin 'cover.png'))) {
     if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { throw '安装包不完整，请重新解压。' }
 }
@@ -46,6 +57,17 @@ $plugin = Join-Path $destination 'plugin'
 $collector = Join-Path $destination 'daozai-compute-collector.exe'
 $linkPath = Join-Path $desktop '岛仔（远端监控）.lnk'
 $shell = New-Object -ComObject WScript.Shell
+if($Guide) {
+    $prior=Join-Path $env:APPDATA 'Daozai\local-plugins\local-personal.compute-monitor.json'
+    if(Test-Path -LiteralPath $prior){
+        $active=@(Get-Process -Name daozai-compute-collector -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId -and $_.Path })
+        if($active.Count -eq 1 -and $active[0].Path -ne $collector) {
+            Write-Host '已有独立安装的采集器正在运行。未替换文件或快捷方式。'
+            & (Join-Path $PSScriptRoot 'guide.ps1') -DataDir (Join-Path $env:APPDATA 'Daozai') -Manifest (Join-Path $sourcePlugin 'plugin.json') -App $app -Collector $collector -ExistingOnly
+            return
+        }
+    }
+}
 if (Test-Path -LiteralPath $linkPath) {
     $existing = $shell.CreateShortcut($linkPath)
     if (-not [string]::Equals($existing.TargetPath, $collector, [StringComparison]::OrdinalIgnoreCase)) {
@@ -83,11 +105,16 @@ $shortcut.WorkingDirectory = [System.IO.Path]::GetDirectoryName($app)
 $shortcut.IconLocation = $app + ',0'
 $shortcut.Description = '启动岛仔及远端监控采集器'
 $shortcut.Save()
-
+if (!$Guide) {
 Write-Host '文件与启动快捷方式已准备好。'
 Write-Host ('插件清单：' + (Join-Path $plugin 'plugin.json'))
 Write-Host ('授权文件：' + $status)
 Write-Host '请继续按照 README 中的步骤，在岛仔中安装并授权本地插件。'
+}
 if (-not (Test-Path -LiteralPath (Join-Path $env:SystemRoot 'System32\VCRUNTIME140.dll') -PathType Leaf)) {
     Write-Warning '可能需要安装微软 Visual C++ x64 运行库；下载地址见 README。'
+}
+
+if ($Guide) {
+    & (Join-Path $PSScriptRoot 'guide.ps1') -DataDir $dataDir -Manifest (Join-Path $plugin 'plugin.json') -App $app -Collector $collector
 }

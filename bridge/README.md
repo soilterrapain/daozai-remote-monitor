@@ -1,13 +1,23 @@
-# Windows x64 配套包
+# Windows x64 配套程序
 
-解压到独立目录，运行 install.cmd 并选择 daozai.exe。安装器复制到 %LOCALAPPDATA%\DaozaiRemoteMonitor，创建桌面「岛仔（远端监控）」快捷方式，不改开机启动项。缺少 VCRUNTIME140.dll 时安装微软官方 Visual C++ x64 运行库。
+[1.2.0 预览版下载与校验](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0) · [远端监控](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0)
 
-已从集市安装同版本插件时，直接使用新快捷方式并授权文件。本地试装时，先在岛仔开发者工具选择安装本地插件，打开 %LOCALAPPDATA%\DaozaiRemoteMonitor\plugin\plugin.json。其余操作见 plugin/README.md。
+从发布页下载完整 ZIP 并解压运行 install.cmd。Git 源码目录不含 EXE。安装包中的 install.cmd 在根目录，其余脚本和 source 目录位于 files 下。配套程序在岛仔脚本沙箱外运行。
 
-旧版升级前备份本机插件设置，退出旧采集器。新旧版本共用插件 ID、状态文件和进程互斥锁，不能同时运行。需要同步更换插件和采集器，旧快捷方式可能仍指向旧程序。手动启动示例（PowerShell，在解压目录执行）
+## 构建和核验
 
-    .\daozai-compute-collector.exe --app "D:\Apps\Daozai\daozai.exe"
+在本目录执行以下命令。需 Windows x64、MSVC 工具链和 Rust。
 
-退出岛仔，或通过任务管理器结束采集器。卸载时在岛仔中卸载插件，移除本包创建的快捷方式和安装目录。设置及快照可能包含隐私，按需在本机清理。
+```powershell
+cargo build --release --locked --manifest-path source/Cargo.toml --target x86_64-pc-windows-msvc
+cargo test --release --locked --manifest-path source/Cargo.toml --target x86_64-pc-windows-msvc
+Get-FileHash -Algorithm SHA256 .\files\daozai-compute-collector.exe
+```
 
-源码位于 source，Windows Rust MSVC 环境中执行 cargo build --release --locked --manifest-path source/Cargo.toml。采集器依赖岛仔本地记录格式，岛仔升级后如无法读取设置，请核对插件授权和记录格式。
+最后一条命令在解压后的 ZIP 根目录执行。发布包的 EXE SHA-256 为 `c25ddb0805cca07c43747359c9a576fda1826299c13639eb94f600d93f3dd1ce`。为保留实际验证过的二进制，随包源码中的 Cargo 包版本仍为 1.1.0。请以此发布记录的源码提交和 SHA-256 区分构建。此 EXE 与旧包不同。未声明 PE 文件可逐字节重现。
+
+## 权限和运行
+
+启动方式为桌面「岛仔（远端监控）」或 `daozai-compute-collector.exe --app "岛仔程序完整路径"`。采集器读取当前用户的插件设置和授权记录，写入一份本地监控快照。仅配置的主机会发起查询。远端使用系统 OpenSSH，禁止交互认证，严格校验主机指纹。SSH 私钥路径可选，不要填写私钥内容。
+
+首次安装助手可以在 5 分钟内，向岛仔前台的指定文件对话框填入插件清单或数据文件路径。仅填空白的文件名框，由用户点击打开。可取消勾选，改为复制路径。助手不会代为授权。停用、撤权与退出的操作见插件 README。
