@@ -1,0 +1,236 @@
+{
+  "id": "personal.compute-monitor",
+  "name": "远端监控",
+  "author": "soilterrapain",
+  "version": "1.1.0",
+  "api": 1,
+  "runtime": "js",
+  "entry": "main.js",
+  "cover": "cover.png",
+  "owner": "status",
+  "navigationIcon": {
+    "path": "M4 5 H20 V10 H4 Z M4 14 H20 V19 H4 Z M7 7.5 H8 M7 16.5 H8 M11 7.5 H17 M11 16.5 H17",
+    "background": "#4C83BE"
+  },
+  "capabilities": [
+    "status.page",
+    "status.canvas",
+    "island.pinned",
+    "settings",
+    "timer"
+  ],
+  "dataVersion": 1,
+  "permissions": {
+    "source.read": "file"
+  },
+  "refreshSeconds": 60,
+  "settings": [
+    {
+      "key": "hosts",
+      "label": "监控主机",
+      "type": "list",
+      "default": "[]",
+      "maxItems": 20,
+      "item": [
+        {
+          "key": "name",
+          "label": "名称",
+          "type": "text",
+          "default": "新主机"
+        },
+        {
+          "key": "target",
+          "label": "SSH 地址（本机填 本机）",
+          "type": "text",
+          "default": "本机"
+        },
+        {
+          "key": "identity",
+          "label": "私钥路径（默认使用 SSH 配置）",
+          "type": "text",
+          "default": "默认"
+        },
+        {
+          "key": "alias",
+          "label": "主机密钥别名（可填 默认）",
+          "type": "text",
+          "default": "默认"
+        },
+        {
+          "key": "port",
+          "label": "SSH 端口（0 为默认）",
+          "type": "number",
+          "default": "0",
+          "min": 0,
+          "max": 65535,
+          "step": 1,
+          "precision": 0
+        },
+        {
+          "key": "tailscale",
+          "label": "使用 Tailscale 解析",
+          "type": "switch",
+          "default": "false"
+        },
+        {
+          "key": "enabled",
+          "label": "显示位置",
+          "type": "choice",
+          "default": "true",
+          "choices": [
+            {
+              "value": "true",
+              "label": "详情与常驻"
+            },
+            {
+              "value": "detail",
+              "label": "仅详情"
+            },
+            {
+              "value": "false",
+              "label": "停用"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "mode",
+      "label": "监控模式",
+      "type": "choice",
+      "default": "all",
+      "choices": [
+        {
+          "value": "all",
+          "label": "综合"
+        },
+        {
+          "value": "cpu",
+          "label": "CPU 与内存"
+        },
+        {
+          "value": "gpu",
+          "label": "GPU 与显存"
+        },
+        {
+          "value": "ram",
+          "label": "内存与显存"
+        },
+        {
+          "value": "custom",
+          "label": "自定义"
+        }
+      ]
+    },
+    {
+      "key": "usage_warn",
+      "label": "使用率变黄",
+      "type": "number",
+      "default": "50",
+      "min": 0,
+      "max": 99,
+      "step": 1,
+      "unit": "%",
+      "precision": 0
+    },
+    {
+      "key": "usage_critical",
+      "label": "使用率变红",
+      "type": "number",
+      "default": "80",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "precision": 0
+    },
+    {
+      "key": "temp_warn",
+      "label": "温度变黄",
+      "type": "number",
+      "default": "75",
+      "min": 0,
+      "max": 149,
+      "step": 1,
+      "unit": "°C",
+      "precision": 0
+    },
+    {
+      "key": "temp_critical",
+      "label": "温度变红",
+      "type": "number",
+      "default": "83",
+      "min": 1,
+      "max": 150,
+      "step": 1,
+      "unit": "°C",
+      "precision": 0
+    },
+    {
+      "key": "show_local_pinned",
+      "label": "本机显示在岛上",
+      "type": "switch",
+      "default": "true"
+    },
+    {
+      "key": "collect_memory",
+      "label": "综合与自定义 · 显示内存",
+      "type": "switch",
+      "default": "false"
+    },
+    {
+      "key": "interval",
+      "label": "采样间隔（界面每分钟刷新）",
+      "type": "number",
+      "default": "15",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "precision": 0,
+      "unit": "秒"
+    },
+    {
+      "key": "show_cpu",
+      "label": "自定义 · CPU",
+      "type": "switch",
+      "default": "true"
+    },
+    {
+      "key": "show_gpu",
+      "label": "自定义 · GPU",
+      "type": "switch",
+      "default": "true"
+    },
+    {
+      "key": "show_temp",
+      "label": "自定义 · GPU 温度",
+      "type": "switch",
+      "default": "true"
+    },
+    {
+      "key": "show_vram",
+      "label": "自定义 · 显存",
+      "type": "switch",
+      "default": "true"
+    }
+  ],
+  "statusLayout": {
+    "components": [
+      {
+        "type": "state"
+      },
+      {
+        "type": "canvas"
+      },
+      {
+        "type": "updated_at"
+      }
+    ],
+    "style": {
+      "accent": "#4C96FF",
+      "density": "compact",
+      "surface": "card",
+      "icon": "cloud"
+    }
+  }
+}
