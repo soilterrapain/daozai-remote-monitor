@@ -1,0 +1,16 @@
+name: Windows installation check (1.2.0)
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    runs-on: windows-2022
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install the published ZIP and exercise the collector
+        run: python -X utf8 checks/windows_release.py
