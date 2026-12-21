@@ -1,6 +1,6 @@
 # 远端监控 1.2.0 · Windows x64 预览版
 
-[下载完整安装包](https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.2.0/remote-monitor-1.2.0-windows-x64.zip) · [发布记录与 SHA-256](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0) · [安装脚本和采集器源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0/bridge)
+[下载完整安装包](https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.2.0-installer.1/remote-monitor-1.2.0-windows-x64-installer.1.zip) · [发布记录与 SHA-256](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0-installer.1) · [安装脚本和采集器源码](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0-installer.1/bridge)
 
 远端电脑需要 Windows OpenSSH、PowerShell 和已验证指纹的免密 SSH 登录。只在运行岛仔的电脑上安装配套程序。完整解压后，打开岛仔，双击 install.cmd，点「开始设置」。图解和指标预览见「使用指南.html」。
 

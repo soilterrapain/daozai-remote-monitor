@@ -56,7 +56,6 @@ $destination = Join-Path $env:LOCALAPPDATA 'DaozaiRemoteMonitor'
 $plugin = Join-Path $destination 'plugin'
 $collector = Join-Path $destination 'daozai-compute-collector.exe'
 $linkPath = Join-Path $desktop '岛仔（远端监控）.lnk'
-$shell = New-Object -ComObject WScript.Shell
 if($Guide) {
     $prior=Join-Path $env:APPDATA 'Daozai\local-plugins\local-personal.compute-monitor.json'
     if(Test-Path -LiteralPath $prior){
@@ -68,9 +67,69 @@ if($Guide) {
         }
     }
 }
+# WScript.Shell may narrow the .lnk path to the Windows ANSI code page.
+# Use the Unicode shell interface for both the path and the launch arguments.
+if (-not ('RemoteMonitorLink' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
+
+public static class RemoteMonitorLink {
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+    private class ShellLink {}
+
+    [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown),
+     Guid("000214F9-0000-0000-C000-000000000046")]
+    private interface IShellLinkW {
+        void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, IntPtr info, int flags);
+        void GetIDList(out IntPtr id);
+        void SetIDList(IntPtr id);
+        void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int size);
+        void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size);
+        void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string path);
+        void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder text, int size);
+        void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string text);
+        void GetHotkey(out short key);
+        void SetHotkey(short key);
+        void GetShowCmd(out int cmd);
+        void SetShowCmd(int cmd);
+        void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder path, int size, out int index);
+        void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string path, int index);
+        void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string path, int reserved);
+        void Resolve(IntPtr window, int flags);
+        void SetPath([MarshalAs(UnmanagedType.LPWStr)] string path);
+    }
+
+    public static string Target(string file) {
+        var link = (IShellLinkW)new ShellLink();
+        try {
+            ((IPersistFile)link).Load(file, 0);
+            var path = new StringBuilder(32768);
+            link.GetPath(path, path.Capacity, IntPtr.Zero, 0);
+            return path.ToString();
+        } finally { Marshal.ReleaseComObject(link); }
+    }
+
+    public static void Save(string file, string collector, string app) {
+        var link = (IShellLinkW)new ShellLink();
+        try {
+            link.SetPath(collector);
+            link.SetArguments("--app \"" + app + "\"");
+            link.SetWorkingDirectory(System.IO.Path.GetDirectoryName(collector));
+            link.SetIconLocation(app, 0);
+            link.SetDescription("启动岛仔及远端监控采集器");
+            ((IPersistFile)link).Save(file, true);
+        } finally { Marshal.ReleaseComObject(link); }
+    }
+}
+'@
+}
 if (Test-Path -LiteralPath $linkPath) {
-    $existing = $shell.CreateShortcut($linkPath)
-    if (-not [string]::Equals($existing.TargetPath, $collector, [StringComparison]::OrdinalIgnoreCase)) {
+    $existing = [RemoteMonitorLink]::Target($linkPath)
+    if (-not [string]::Equals($existing, $collector, [StringComparison]::OrdinalIgnoreCase)) {
         throw '桌面已有同名快捷方式，未覆盖。请先重命名该快捷方式。'
     }
 }
@@ -98,13 +157,7 @@ if (-not (Test-Path -LiteralPath $status)) {
     [System.IO.File]::WriteAllText($status, '{"updated_at":0}', (New-Object System.Text.UTF8Encoding($false)))
 }
 
-$shortcut = $shell.CreateShortcut($linkPath)
-$shortcut.TargetPath = $collector
-$shortcut.Arguments = '--app "' + $app + '"'
-$shortcut.WorkingDirectory = [System.IO.Path]::GetDirectoryName($app)
-$shortcut.IconLocation = $app + ',0'
-$shortcut.Description = '启动岛仔及远端监控采集器'
-$shortcut.Save()
+[RemoteMonitorLink]::Save($linkPath, $collector, $app)
 if (!$Guide) {
 Write-Host '文件与启动快捷方式已准备好。'
 Write-Host ('插件清单：' + (Join-Path $plugin 'plugin.json'))

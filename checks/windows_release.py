@@ -17,9 +17,9 @@ import urllib.request
 import zipfile
 
 APP = "https://github.com/Renly1994/xiaotang-daozai/releases/download/v0.6.77/Daozai-v0.6.77-windows-x64.zip"
-ZIP = "https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.2.0/remote-monitor-1.2.0-windows-x64.zip"
+ZIP = "https://github.com/soilterrapain/daozai-remote-monitor/releases/download/v1.2.0-installer.1/remote-monitor-1.2.0-windows-x64-installer.1.zip"
 APP_HASH = "c4feae95b7595fdeb05edf330f12cb4df3747ab2bf8a742e85e3f224a13a0f0b"
-ZIP_HASH = "62e9a07b511f0c160a77dc86aacb85588e886fd07cb099b9c95c03ca9876f9af"
+ZIP_HASH = "9ece3a97b3321a9d80864f29515a2a57607c486ebc12ea165dee9b4a1dedde7d"
 EXE_HASH = "c25ddb0805cca07c43747359c9a576fda1826299c13639eb94f600d93f3dd1ce"
 INTERVAL = 10
 QUIET = 2 * INTERVAL + 3
@@ -96,7 +96,9 @@ def install(root, env):
     code = """
         $ErrorActionPreference = 'Stop'
         try {
-            & $env:CHECK_INSTALLER -DaozaiExe $env:CHECK_APP -DesktopDirectory $env:CHECK_DESKTOP | Out-Null
+            foreach ($attempt in 1,2) {
+                & $env:CHECK_INSTALLER -DaozaiExe $env:CHECK_APP -DesktopDirectory $env:CHECK_DESKTOP | Out-Null
+            }
         } catch {
             [Console]::WriteLine(('line {0} {1} {2:X8}' -f $_.InvocationInfo.ScriptLineNumber,
                 $_.Exception.GetType().Name, $_.Exception.HResult))
@@ -119,12 +121,13 @@ def install(root, env):
     powershell("""
         $link = @(Get-ChildItem -LiteralPath $env:CHECK_DESKTOP -Filter *.lnk)
         if ($link.Count -ne 1) {throw 'link count'}
-        $s = (New-Object -ComObject WScript.Shell).CreateShortcut($link[0].FullName)
-        if ($s.TargetPath -ne $env:CHECK_EXE -or $s.Arguments -ne ('--app "'+$env:CHECK_APP+'"')) {
+        $shell = New-Object -ComObject Shell.Application
+        $s = $shell.NameSpace($env:CHECK_DESKTOP).ParseName($link[0].Name).GetLink
+        if ($s.Path -ne $env:CHECK_EXE -or $s.Arguments -ne ('--app "'+$env:CHECK_APP+'"')) {
             throw 'shortcut mismatch'
         }""", env)
-    report("PASS · 1.2.0 ZIP, installed EXE and Daozai 0.6.77 archive verified by SHA-256. "
-           "Ran install.ps1 without the guide and verified its shortcut.")
+    report("PASS · 1.2.0 installer.1 ZIP, installed EXE and Daozai 0.6.77 archive verified by SHA-256. "
+           "Ran install.ps1 twice without the guide and verified its shortcut.")
     return app, exe
 
 

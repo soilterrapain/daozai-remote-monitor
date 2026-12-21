@@ -1,6 +1,6 @@
 # Windows x64 配套程序
 
-[1.2.0 预览版下载与校验](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0) · [远端监控](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0)
+[1.2.0 预览版下载与校验](https://github.com/soilterrapain/daozai-remote-monitor/releases/tag/v1.2.0-installer.1) · [远端监控](https://github.com/soilterrapain/daozai-remote-monitor/tree/v1.2.0-installer.1)
 
 从发布页下载完整 ZIP 并解压运行 install.cmd。Git 源码目录不含 EXE。安装包中的 install.cmd 在根目录，其余脚本和 source 目录位于 files 下。配套程序在岛仔脚本沙箱外运行。
 
