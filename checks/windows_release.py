@@ -91,10 +91,27 @@ def install(root, env):
     for key in ("APPDATA", "LOCALAPPDATA", "CHECK_DESKTOP"):
         Path(env[key]).mkdir()
     installer = root / "package/files/install.ps1"
+    env["CHECK_INSTALLER"] = str(installer)
+    # Keep error locations and exception identifiers without printing user data.
+    code = """
+        $ErrorActionPreference = 'Stop'
+        try {
+            & $env:CHECK_INSTALLER -DaozaiExe $env:CHECK_APP -DesktopDirectory $env:CHECK_DESKTOP | Out-Null
+        } catch {
+            [Console]::WriteLine(('line {0} {1} {2:X8}' -f $_.InvocationInfo.ScriptLineNumber,
+                $_.Exception.GetType().Name, $_.Exception.HResult))
+            [Console]::WriteLine(($_.ScriptStackTrace -replace '[^0-9\n]', ''))
+            if ($_.Exception.InnerException) {
+                [Console]::WriteLine(('{0} {1:X8}' -f $_.Exception.InnerException.GetType().Name,
+                    $_.Exception.InnerException.HResult))
+            }
+            exit 1
+        }"""
     result = sp.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
-                     "-File", installer, "-DaozaiExe", app, "-DesktopDirectory", env["CHECK_DESKTOP"]],
-                    env=env, capture_output=True, timeout=45)
-    require(result.returncode == 0, "install.ps1 failed")
+                     "-Command", code], env=env, capture_output=True, timeout=45)
+    if result.returncode:
+        info = result.stdout.decode("ascii", "replace").strip().replace("\n", " ")
+        raise RuntimeError("install.ps1 failed " + info[:160])
     folder = root / "local/DaozaiRemoteMonitor"
     exe = folder / "daozai-compute-collector.exe"
     require(hashlib.sha256(exe.read_bytes()).hexdigest() == EXE_HASH, "installed EXE mismatch")
